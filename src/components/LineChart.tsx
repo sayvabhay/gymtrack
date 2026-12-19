@@ -37,8 +37,8 @@ export function LineChart({ series, height = 190, yFmt = (v) => v.toFixed(1), xF
         const d = pts.map((p, j) => `${j ? 'L' : 'M'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join('');
         return (
           <g key={i}>
-            {pts.length > 1 && <path d={d} fill="none" stroke={s.color} strokeWidth={s.width ?? 2.5} strokeDasharray={s.dashed ? '5 5' : undefined} strokeLinecap="round" strokeLinejoin="round" />}
-            {(s.dots || pts.length === 1) && pts.map((p, j) => <circle key={j} cx={sx(p.x)} cy={sy(p.y)} r={3} fill={s.color} />)}
+            {pts.length > 1 && <path d={d} fill="none" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dashed ? '5 5' : undefined} strokeLinecap="round" strokeLinejoin="round" />}
+            {(s.dots || pts.length === 1) && pts.map((p, j) => <circle key={j} cx={sx(p.x)} cy={sy(p.y)} r={2.5} fill={s.color} />)}
           </g>
         );
       })}

@@ -10,7 +10,7 @@ async function render(size, file, pad = 0) {
   await page.setViewportSize({ width: size, height: size });
   const inner = size - pad * 2;
   // maskable: full-bleed background, logo inside the safe zone
-  await page.setContent(`<body style="margin:0;background:#0b0d10;display:grid;place-items:center;height:${size}px">
+  await page.setContent(`<body style="margin:0;background:#0060df;display:grid;place-items:center;height:${size}px">
     <div style="width:${inner}px;height:${inner}px">${svg.replace('<svg ', `<svg width="${inner}" height="${inner}" `)}</div></body>`);
   await page.screenshot({ path: out(file), omitBackground: false });
 }

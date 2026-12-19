@@ -125,18 +125,18 @@ export interface QuickFood { name: string; emoji: string; kcal: number; protein:
 
 /** Approximate values for home-style portions. A katori ≈ 150 ml / 150 g cooked. */
 export const QUICK_FOODS: QuickFood[] = [
-  { name: 'Roti (no ghee)', emoji: '🫓', kcal: 100, protein: 3, veg: true },
-  { name: 'Dal, 1 katori', emoji: '🥣', kcal: 150, protein: 9, veg: true },
-  { name: 'Rice, 1 katori', emoji: '🍚', kcal: 190, protein: 4, veg: true },
+  { name: 'Roti', emoji: '🫓', kcal: 100, protein: 3, veg: true },
+  { name: 'Dal · 1 katori', emoji: '🥣', kcal: 150, protein: 9, veg: true },
+  { name: 'Rice · 1 katori', emoji: '🍚', kcal: 190, protein: 4, veg: true },
   { name: 'Whole egg', emoji: '🥚', kcal: 75, protein: 6, veg: false },
   { name: 'Egg white', emoji: '⚪', kcal: 17, protein: 3.6, veg: false },
-  { name: 'Chicken breast 100 g', emoji: '🍗', kcal: 165, protein: 31, veg: false },
-  { name: 'Paneer 100 g', emoji: '🧀', kcal: 265, protein: 18, veg: true },
-  { name: 'Whey, 1 scoop', emoji: '🥤', kcal: 120, protein: 24, veg: true },
-  { name: 'Curd, 1 katori', emoji: '🥛', kcal: 90, protein: 5, veg: true },
-  { name: 'Fruit, 1 medium', emoji: '🍎', kcal: 80, protein: 1, veg: true },
-  { name: 'Oil / ghee, 1 tsp', emoji: '🫗', kcal: 45, protein: 0, veg: true },
-  { name: 'Sabzi, 1 katori', emoji: '🥦', kcal: 80, protein: 3, veg: true },
+  { name: 'Chicken breast · 100 g', emoji: '🍗', kcal: 165, protein: 31, veg: false },
+  { name: 'Paneer · 100 g', emoji: '🧀', kcal: 265, protein: 18, veg: true },
+  { name: 'Whey · 1 scoop', emoji: '🥤', kcal: 120, protein: 24, veg: true },
+  { name: 'Curd · 1 katori', emoji: '🥛', kcal: 90, protein: 5, veg: true },
+  { name: 'Fruit', emoji: '🍎', kcal: 80, protein: 1, veg: true },
+  { name: 'Oil or ghee · 1 tsp', emoji: '🫗', kcal: 45, protein: 0, veg: true },
+  { name: 'Sabzi · 1 katori', emoji: '🥦', kcal: 80, protein: 3, veg: true },
 ];
 
 export const SAMPLE_DAY = [
