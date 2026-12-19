@@ -120,7 +120,7 @@ function Body() {
   const raw = entries.map((e) => ({ x: t(e.date), y: e.kg }));
   const avg = entries.map((e) => ({ x: t(e.date), y: avg7(entries, e.date)! }));
   const firstDate = entries[0]?.date && entries[0].date < s.startDate ? entries[0].date : s.startDate;
-  const goal = [{ x: t(firstDate), y: goalOn(s, firstDate) }, { x: t(s.goalDate), y: s.goalWeight }];
+  const goal = [{ x: t(firstDate), y: s.startWeight }, { x: t(s.startDate), y: s.startWeight }, { x: t(s.goalDate), y: s.goalWeight }];
   const cur = avg7(entries, today);
   const check = weeklyCheckIn(entries, today, s.kcalTarget);
   const expected = goalOn(s, today);
