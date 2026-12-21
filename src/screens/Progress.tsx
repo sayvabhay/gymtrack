@@ -7,11 +7,91 @@ import { addDays, fmtDate, fmtDuration, parseYmd } from '../lib/date';
 import { useSettings, useToday } from '../lib/hooks';
 import { avg7, goalOn, weeklyCheckIn } from '../lib/weight';
 import { bestWeight, setCounts } from '../lib/workout';
+import { infoFor } from '../lib/exinfo';
+import { Thumb } from '../components/exercise';
+import { SCHEDULES } from '../seed';
 
-type View = 'workouts' | 'lifts' | 'weight' | 'steps';
+function weekStart(t: number) { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
+const WEEK = 7 * 86400000;
+
+function Summary({ sessions, onSteps }: { sessions: Session[]; onSteps: () => void }) {
+  const s = useSettings();
+  const today = useToday();
+  const plan = Object.keys(SCHEDULES[s.daysPerWeek]).length;
+  const ws = weekStart(Date.now());
+  const thisWeek = sessions.filter((x) => x.startedAt >= ws);
+  const mins = Math.round(thisWeek.reduce((a, x) => a + x.endedAt - x.startedAt, 0) / 60000);
+  const vol = thisWeek.reduce((a, x) => a + x.volume, 0);
+  const weeks = Array.from({ length: 8 }, (_, i) => { const st = ws - (7 - i) * WEEK; return { st, n: sessions.filter((x) => x.startedAt >= st && x.startedAt < st + WEEK).length }; });
+  let streak = 0;
+  for (let st = ws - WEEK; ; st -= WEEK) { const n = sessions.filter((x) => x.startedAt >= st && x.startedAt < st + WEEK).length; if (n >= plan) streak++; else break; }
+  if (thisWeek.length >= plan) streak++;
+  const prs = new Map<string, { name: string; w: number; at: number; lib?: string }>();
+  for (const x of [...sessions].reverse()) for (const e of x.exercises) {
+    if (e.type !== 'strength') continue;
+    const b = bestWeight(e); if (b == null) continue;
+    const cur = prs.get(e.name);
+    if (!cur || b > cur.w) prs.set(e.name, { name: e.name, w: b, at: x.startedAt, lib: e.lib });
+  }
+  const recentPRs = [...prs.values()].sort((a, b) => b.at - a.at).slice(0, 6);
+  const stepsWeek = useLiveQuery(() => db.steps.where('date').between(addDays(today, -6), today, true, true).toArray(), [today]) ?? [];
+  const avgSteps = stepsWeek.length ? Math.round(stepsWeek.reduce((a, x) => a + x.steps, 0) / stepsWeek.length) : 0;
+  const maxW = Math.max(plan, ...weeks.map((w) => w.n));
+  const days = [1, 2, 3, 4, 5, 6, 0];
+  return (
+    <>
+      <section className="card">
+        <div className="row between"><b>This week</b><span className="foot">{thisWeek.length} of {plan} workouts</span></div>
+        <div className="weekdots">
+          {days.map((d, i) => {
+            const did = thisWeek.some((x) => new Date(x.startedAt).getDay() === d);
+            const planned = !!SCHEDULES[s.daysPerWeek][d];
+            return <div key={d} className={`wdot ${did ? 'did' : planned ? 'plan' : ''}`}><i>{did ? '✓' : ''}</i><span>{'MTWTFSS'[i]}</span></div>;
+          })}
+        </div>
+        <div className="stat3 flat">
+          <div><b>{thisWeek.length}</b><span>Workouts</span></div>
+          <div><b>{mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`}</b><span>Time</span></div>
+          <div><b>{vol >= 1000 ? `${(vol / 1000).toFixed(1)}k` : vol}</b><span>kg lifted</span></div>
+        </div>
+      </section>
+
+      <section className="card streak">
+        <div className="flame">🔥</div>
+        <div className="grow"><b>{streak} week{streak === 1 ? '' : 's'} streak</b><div className="foot">Weeks with all {plan} planned workouts done</div></div>
+      </section>
+
+      <section className="card">
+        <b>Workouts per week</b>
+        <div className="wbars">
+          {weeks.map((w, i) => (
+            <div key={w.st} className="wcol">
+              <span className="wn">{w.n || ''}</span>
+              <div className={`wfill ${w.n >= plan ? 'hit' : ''} ${i === 7 ? 'now' : ''}`} style={{ height: `${(w.n / maxW) * 100}%` }} />
+              <span className="wl">{new Date(w.st).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }).replace(' ', '\u00a0')}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {recentPRs.length > 0 && (
+        <Group header="🏆 Personal records">
+          {recentPRs.map((p) => <Cell key={p.name} left={<Thumb info={infoFor({ name: p.name, lib: p.lib })} />} title={p.name} sub={fmtDate(p.at, { day: 'numeric', month: 'short' })} value={`${p.w} kg`} />)}
+        </Group>
+      )}
+
+      <Group header="Steps">
+        <Cell title="Daily average, last 7 days" value={avgSteps.toLocaleString('en-IN')} onClick={onSteps} chevron />
+      </Group>
+      {!sessions.length && <p className="empty">Finish your first workout and your stats start here.</p>}
+    </>
+  );
+}
+
+type View = 'summary' | 'workouts' | 'lifts' | 'weight' | 'steps';
 
 export default function Progress() {
-  const [view, setView] = useState<View>('weight');
+  const [view, setView] = useState<View>('summary');
   const [adding, setAdding] = useState(false);
   const sessions = useLiveQuery(() => db.sessions.orderBy('startedAt').reverse().filter((s) => s.endedAt > 0).toArray(), []) ?? [];
   const canAdd = view === 'weight' || view === 'steps';
@@ -19,8 +99,9 @@ export default function Progress() {
     <>
       <Nav title="Progress" action={canAdd ? <button className="action" onClick={() => setAdding(true)}>Add</button> : undefined} />
       <Segmented value={view} onChange={setView} options={[
-        { value: 'weight', label: 'Weight' }, { value: 'workouts', label: 'Workouts' }, { value: 'lifts', label: 'Lifts' }, { value: 'steps', label: 'Steps' },
+        { value: 'summary', label: 'Summary' }, { value: 'weight', label: 'Weight' }, { value: 'lifts', label: 'Strength' }, { value: 'workouts', label: 'History' },
       ]} />
+      {view === 'summary' && <Summary sessions={sessions} onSteps={() => setView('steps')} />}
       {view === 'workouts' && <History sessions={sessions} />}
       {view === 'lifts' && <Lifts sessions={sessions} />}
       {view === 'weight' && <Weight adding={adding} done={() => setAdding(false)} />}

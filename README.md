@@ -26,6 +26,10 @@ npm run build && npm run preview   # production build with service worker
 
 Open it once with internet; after that it works fully offline.
 
+## Credits
+
+Exercise photos and step-by-step instructions come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), which is in the public domain (Unlicense). The "Watch form videos" button opens a YouTube search, so it needs internet. Everything else works offline.
+
 ## Backups
 
 All data lives only on the phone. Use **Plan → Export backup** regularly and keep the JSON in Drive/iCloud.
@@ -37,6 +41,7 @@ All data lives only on the phone. Use **Plan → Export backup** regularly and k
 src/
   db.ts            Dexie schema + types (routines, sessions, weights, steps, food, settings)
   seed.ts          default routines, 4/5-day schedules, settings, quick foods, sample day
+  content/         exercise library (cues, steps) and Indian meal plan
   lib/workout.ts   prefill from last session, progression hint, volume
   lib/weight.ts    7-day average, goal line, weekly check-in rules
   lib/backup.ts    JSON export/import

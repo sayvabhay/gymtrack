@@ -1,30 +1,27 @@
 import Dexie, { type Table } from 'dexie';
-import { defaultRoutines, defaultSettings } from './seed';
+import { defaultRoutines, defaultSettings, matchDefault } from './seed';
 
 export type ExType = 'strength' | 'bodyweight' | 'timed';
+export type MealSlot = 'breakfast' | 'lunch' | 'snack' | 'dinner';
+
+/** One move inside a guided circuit (warm-up, core circuit, cool-down). */
+export interface Move { lib: string; dose: string }
 
 export interface RoutineExercise {
   id: string;
   name: string;
   type: ExType;
-  sets: number;
-  reps: string; // "8-12", "10", "30 s", "10 × 1 min"
-  weight: number | null; // kg, strength only
-  link: string; // image / GIF / video reference
-}
-
-export interface Routine {
-  id: string;
-  name: string;
-  order: number;
-  exercises: RoutineExercise[];
-}
-
-export interface SetLog {
+  sets: number; // rounds for a circuit
+  reps: string; // "8-12", "30 s", "2 min"
   weight: number | null;
-  reps: number | null;
-  done: boolean;
+  link: string; // optional custom video / image link
+  lib?: string; // exercise library id (photos, cues, steps)
+  moves?: Move[]; // present → guided circuit
 }
+
+export interface Routine { id: string; name: string; order: number; exercises: RoutineExercise[] }
+
+export interface SetLog { weight: number | null; reps: number | null; done: boolean }
 
 export interface ExerciseLog {
   exId: string;
@@ -33,6 +30,8 @@ export interface ExerciseLog {
   targetSets: number;
   targetReps: string;
   link: string;
+  lib?: string;
+  moves?: Move[];
   sets: SetLog[];
 }
 
@@ -48,7 +47,8 @@ export interface Session {
 
 export interface WeightEntry { date: string; kg: number }
 export interface StepsEntry { date: string; steps: number }
-export interface FoodEntry { id?: number; date: string; name: string; kcal: number; protein: number; at: number }
+export interface WaterEntry { date: string; glasses: number }
+export interface FoodEntry { id?: number; date: string; name: string; kcal: number; protein: number; at: number; meal?: MealSlot }
 
 export interface Settings {
   id: 'main';
@@ -60,7 +60,9 @@ export interface Settings {
   goalWeight: number;
   startDate: string;
   goalDate: string;
-  rest: number; // seconds
+  rest: number;
+  waterTarget?: number; // glasses of 250 ml
+  onboarded?: boolean;
 }
 
 class GymDB extends Dexie {
@@ -70,6 +72,7 @@ class GymDB extends Dexie {
   steps!: Table<StepsEntry, string>;
   food!: Table<FoodEntry, number>;
   settings!: Table<Settings, string>;
+  water!: Table<WaterEntry, string>;
 
   constructor() {
     super('gymtrack');
@@ -81,6 +84,17 @@ class GymDB extends Dexie {
       food: '++id, date',
       settings: 'id',
     });
+    // v2: exercise library links, guided circuits, water, meal slots.
+    this.version(2).stores({ water: 'date' }).upgrade(async (tx) => {
+      await tx.table('routines').toCollection().modify((r: Routine) => {
+        r.exercises = r.exercises.map((e) => {
+          const d = matchDefault(e.name);
+          return d ? { ...e, name: d.name, lib: d.lib, moves: d.moves, type: d.type, reps: e.moves ? e.reps : d.moves ? d.reps : e.reps } : e;
+        });
+      });
+      // Anyone upgrading has already used the app.
+      await tx.table('settings').toCollection().modify((s: Settings) => { s.onboarded = true; s.waterTarget ??= 10; });
+    });
     this.on('populate', (tx) => {
       tx.table('routines').bulkAdd(defaultRoutines());
       tx.table('settings').add(defaultSettings());
@@ -89,4 +103,4 @@ class GymDB extends Dexie {
 }
 
 export const db = new GymDB();
-export const TABLES = ['routines', 'sessions', 'weights', 'steps', 'food', 'settings'] as const;
+export const TABLES = ['routines', 'sessions', 'weights', 'steps', 'food', 'settings', 'water'] as const;

@@ -107,3 +107,45 @@ export function BigEntry({ value, onChange, unit, decimal = true }: { value: num
     </div>
   );
 }
+
+/** Concentric activity-style rings. value/max per ring. */
+export function Rings({ rings, size = 120 }: { rings: { value: number; max: number; color: string }[]; size?: number }) {
+  const stroke = size * 0.105, gap = stroke * 0.25;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="rings">
+      {rings.map((r, i) => {
+        const rad = size / 2 - stroke / 2 - i * (stroke + gap);
+        const c = 2 * Math.PI * rad;
+        const p = Math.min(1, r.value / (r.max || 1));
+        return (
+          <g key={i} transform={`rotate(-90 ${size / 2} ${size / 2})`}>
+            <circle cx={size / 2} cy={size / 2} r={rad} fill="none" stroke={r.color} strokeOpacity={0.18} strokeWidth={stroke} />
+            {p > 0 && <circle cx={size / 2} cy={size / 2} r={rad} fill="none" stroke={r.color} strokeWidth={stroke} strokeLinecap="round"
+              strokeDasharray={`${c * p} ${c}`} style={{ transition: 'stroke-dasharray .6s ease' }} />}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** Single progress ring with content in the middle (timers). */
+export function Ring({ value, max, size = 220, color = 'var(--blue)', children }: { value: number; max: number; size?: number; color?: string; children?: ReactNode }) {
+  const stroke = 12, rad = size / 2 - stroke / 2, c = 2 * Math.PI * rad, p = Math.max(0, Math.min(1, value / (max || 1)));
+  return (
+    <div className="ring" style={{ width: size, height: size }}>
+      <svg width={size} height={size}>
+        <g transform={`rotate(-90 ${size / 2} ${size / 2})`}>
+          <circle cx={size / 2} cy={size / 2} r={rad} fill="none" stroke="var(--fill)" strokeWidth={stroke} />
+          <circle cx={size / 2} cy={size / 2} r={rad} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} style={{ transition: 'stroke-dasharray .25s linear' }} />
+        </g>
+      </svg>
+      <div className="ring-in">{children}</div>
+    </div>
+  );
+}
+
+/** iOS-Settings style coloured icon tile. */
+export function IconTile({ color, children }: { color: string; children: ReactNode }) {
+  return <span className="itile" style={{ background: color }}>{children}</span>;
+}

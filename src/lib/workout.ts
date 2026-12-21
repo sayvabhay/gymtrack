@@ -56,12 +56,12 @@ export async function startSession(routine: Routine): Promise<number> {
     const sets: SetLog[] = Array.from({ length: ex.sets }, (_, i) => {
       const p = prev?.sets.filter((s) => s.done)[i] ?? prev?.sets[prev.sets.length - 1];
       return {
-        weight: ex.type === 'strength' ? (p?.weight ?? ex.weight) : null,
-        reps: ex.type === 'timed' ? null : (p?.reps ?? repBottom(ex.reps)),
+        weight: ex.type === 'strength' && !ex.moves ? (p?.weight ?? ex.weight) : null,
+        reps: ex.type === 'timed' || ex.moves ? null : (p?.reps ?? repBottom(ex.reps)),
         done: false,
       };
     });
-    return { exId: ex.id, name: ex.name, type: ex.type, targetSets: ex.sets, targetReps: ex.reps, link: ex.link, sets };
+    return { exId: ex.id, name: ex.name, type: ex.type, targetSets: ex.sets, targetReps: ex.reps, link: ex.link, lib: ex.lib, moves: ex.moves, sets };
   });
   return db.sessions.add({
     routineId: routine.id,

@@ -8,15 +8,18 @@ import SessionScreen from './screens/Session';
 import Progress from './screens/Progress';
 import Food from './screens/Food';
 import Plan from './screens/Plan';
+import Onboarding from './screens/Onboarding';
 import { clock } from './lib/date';
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('today');
   const [minimized, setMinimized] = useState(false);
   const active = useLiveQuery(() => db.sessions.where('endedAt').equals(0).first(), []);
+  const settings = useLiveQuery(() => db.settings.get('main'), []);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 
+  if (settings && !settings.onboarded) return <Onboarding />;
   if (active && !minimized) return <SessionScreen session={active} onMinimize={() => setMinimized(true)} />;
 
   const go = (t: Tab) => { setTab(t); window.scrollTo(0, 0); };

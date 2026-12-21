@@ -53,6 +53,7 @@ export default function Plan() {
         <Cell title="Calories" right={num(s.kcalTarget, 'kcalTarget')} />
         <Cell title="Protein (g)" right={num(s.proteinTarget, 'proteinTarget')} />
         <Cell title="Steps" right={num(s.stepTarget, 'stepTarget')} />
+        <Cell title="Water (glasses of 250 ml)" right={<NumInput className="inline" decimal={false} value={s.waterTarget ?? 10} onChange={(x) => x && saveSettings({ waterTarget: x })} />} />
         <Cell title="Start weight (kg)" right={num(s.startWeight, 'startWeight', true)} />
         <Cell title="Goal weight (kg)" right={num(s.goalWeight, 'goalWeight', true)} />
         <Cell title="Start date" right={<input className="inline" type="date" value={s.startDate} onChange={(e) => e.target.value && saveSettings({ startDate: e.target.value })} />} />
@@ -74,6 +75,9 @@ export default function Plan() {
         <Cell title="Android" sub="Chrome → ⋮ → Install app" />
       </Group>
 
+      <Group footer="Exercise photos and step-by-step text: free-exercise-db (public domain).">
+        <Cell title="Show the intro again" className="link" onClick={() => saveSettings({ onboarded: false })} />
+      </Group>
       <Group>
         <Cell title="Erase All Data" className="danger" onClick={async () => { if (confirm('Erase all data on this phone? Export a backup first.') && confirm('This cannot be undone. Erase?')) { await db.delete(); location.reload(); } }} />
       </Group>
