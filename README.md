@@ -15,8 +15,8 @@ npm run build && npm run preview   # production build with service worker
 ## Deploy to GitHub Pages
 
 1. Push this repo to GitHub on the `main` branch.
-2. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. The workflow in `.github/workflows/deploy.yml` builds and publishes on every push to `main`.
+2. The workflow publishes the built app to the `gh-pages` branch; GitHub enables Pages for it automatically.
+3. Every push to `main` rebuilds and republishes.
    The site is at `https://<your-username>.github.io/<repo-name>/`.
 
 ## Install on your phone
